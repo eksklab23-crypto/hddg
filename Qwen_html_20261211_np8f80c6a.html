@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренировка к ПА</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    margin: 0;
+    padding: 20px;
+    min-height: 100vh;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: white;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  }
+  h1 { text-align: center; color: #2c3e50; }
+  .task {
+    background: #f8f9fa;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 10px;
+    border-left: 5px solid #667eea;
+  }
+  .task-title { font-weight: bold; font-size: 16px; margin-bottom: 10px; }
+  .question {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 0;
+    flex-wrap: wrap;
+  }
+  .question-text { font-size: 15px; flex: 1; min-width: 200px; }
+  input[type="text"] {
+    padding: 8px;
+    border: 2px solid #bdc3c7;
+    border-radius: 6px;
+    font-size: 15px;
+    width: 180px;
+  }
+  input[type="text"]:focus { outline: none; border-color: #667eea; }
+  .correct { border-color: #27ae60 !important; background: #eafaf1; }
+  .incorrect { border-color: #e74c3c !important; background: #fdedec; }
+  .feedback { font-weight: bold; font-size: 13px; }
+  .feedback.ok { color: #27ae60; }
+  .feedback.no { color: #e74c3c; }
+  .solution {
+    display: none;
+    margin-top: 10px;
+    padding: 12px;
+    background: #fffbea;
+    border-left: 4px solid #f39c12;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+  .solution.show { display: block; }
+  .hint-box {
+    display: none;
+    margin-top: 8px;
+    padding: 8px 12px;
+    background: #eaf4fb;
+    border-left: 3px solid #3498db;
+    border-radius: 4px;
+    font-size: 13px;
+    color: #2c3e50;
+    font-style: italic;
+  }
+  .hint-box.show { display: block; }
+  .btn {
+    display: block;
+    margin: 20px auto;
+    padding: 12px 40px;
+    background: #27ae60;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .btn:hover { background: #229954; }
+  .result {
+    text-align: center;
+    padding: 20px;
+    background: #fef9e7;
+    border-radius: 10px;
+    margin-top: 20px;
+    display: none;
+    border: 2px solid #f39c12;
+  }
+  .result.show { display: block; }
+  .result .score { font-size: 36px; font-weight: bold; color: #e67e22; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>📝 Тренировка к ПА</h1>
+  <p style="text-align:center;color:#7f8c8d;">Интерактивный тест с решениями</p>
+  
+  <div style="background:#eaf4fb;padding:12px;border-radius:8px;margin-bottom:20px;font-size:14px;">
+    💡 <b>Как вводить ответы:</b> целые: <code>77436</code>, десятичные: <code>2.2</code> или <code>2,2</code>, дроби: <code>3/4</code>, смешанные: <code>1 2/3</code>
+  </div>
+
+  <div id="tasks"></div>
+
+  <button class="btn" id="checkBtn" onclick="checkAll()">✓ Проверить и показать решения</button>
+
+  <div class="result" id="result">
+    <div>Ваш результат:</div>
+    <div class="score" id="score">0 / 0</div>
+    <div id="grade"></div>
+  </div>
+</div>
+
+<script>
+var tasks = [
+  {
+    title: "1. Вычислите, применяя законы арифметических действий",
+    items: [
+      { q: "а) 239 · 324 − 156 · 315 + 156 · 315", a: "77436", hint: "Заметьте, что −156·315+156·315=0",
+        sol: ["−156·315 + 156·315 = 0 (противоположные слагаемые)", "Остаётся: 239 · 324 = 77 436"] },
+      { q: "б) 31 905 : 45 + 571 · 33 − 33 · 571", a: "709", hint: "571·33−33·571=0",
+        sol: ["571·33 − 33·571 = 0 (перестановочный закон)", "Остаётся: 31 905 : 45 = 709"] },
+      { q: "в) 896 · 127 + 9702 : 77 − 127 · 896", a: "126", hint: "896·127−127·896=0",
+        sol: ["896·127 − 127·896 = 0", "Остаётся: 9702 : 77 = 126"] },
+      { q: "г) 5759 + 43,25 + 6,75", a: "5809", hint: "43,25+6,75=50",
+        sol: ["Группируем: 43,25 + 6,75 = 50", "5759 + 50 = 5809"] },
+      { q: "д) 3,17 · 125 · 8", a: "3170", hint: "125·8=1000",
+        sol: ["Группируем: 125 · 8 = 1000", "3,17 · 1000 = 3170"] }
+    ]
+  },
+  {
+    title: "2. Найдите значение числового выражения",
+    items: [
+      { q: "а) (41 − 32) · 17 + 1 − 2 · 5", a: "144", hint: "Сначала скобки, потом умножение",
+        sol: ["41 − 32 = 9", "9 · 17 = 153", "2 · 5 = 10", "153 + 1 − 10 = 144"] },
+      { q: "б) 55 : 11 − 5 · 2 + 11", a: "6", hint: "Деление и умножение сначала",
+        sol: ["55 : 11 = 5", "5 · 2 = 10", "5 − 10 + 11 = 6"] }
+    ]
+  },
+  {
+    title: "3. Сократите дробь",
+    items: [
+      { q: "а) (36 · 25) / (50 · 24)", a: "3/4", hint: "Сократите на общие множители",
+        sol: ["Сокращаем 25 и 50 на 25: остаётся 1 и 2", "Сокращаем 36 и 24 на 12: остаётся 3 и 2", "(3·1)/(2·2) = 3/4"] },
+      { q: "б) (38 · 17) / (34 · 21)", a: "19/21", hint: "38=2·19, 34=2·17",
+        sol: ["38 = 2·19, 34 = 2·17", "Сокращаем 38 и 34 на 2: 19 и 17", "Сокращаем 17 и 17 на 17", "Получаем: 19/21"] },
+      { q: "в) (64 · 48) / (56 · 72)", a: "16/21", hint: "Разложите на множители",
+        sol: ["64/56 = 8/7 (сократили на 8)", "48/72 = 2/3 (сократили на 24)", "(8·2)/(7·3) = 16/21"] },
+      { q: "г) (25 · 12) / (12 · 13)", a: "25/13", hint: "Сократите на 12",
+        sol: ["Сокращаем числитель и знаменатель на 12", "Остаётся: 25/13 = 1 12/13"] },
+      { q: "д) (26 + 13) / (13 · 26)", a: "3/26", hint: "26+13=39=3·13",
+        sol: ["Числитель: 26+13 = 39 = 3·13", "Знаменатель: 13·26", "Сокращаем на 13: 3/26"] },
+      { q: "е) (7 + 28) / (7 · 28)", a: "5/28", hint: "7+28=35=5·7",
+        sol: ["Числитель: 7+28 = 35 = 5·7", "Знаменатель: 7·28", "Сокращаем на 7: 5/28"] }
+    ]
+  },
+  {
+    title: "4. Решите пропорцию",
+    items: [
+      { q: "а) x/5 = 6/7 → x =", a: "30/7", hint: "x = 5·6/7",
+        sol: ["По свойству пропорции: x · 7 = 5 · 6", "7x = 30", "x = 30/7 = 4 2/7"] },
+      { q: "б) (5 − x)/0,2 = 9/7 → x =", a: "166/35", hint: "5−x = 0,2·9/7",
+        sol: ["(5−x)·7 = 0,2·9", "35 − 7x = 1,8", "7x = 33,2", "x = 33,2/7 = 166/35 = 4 26/35"] },
+      { q: "в) 7,5 : (2x) = 3 : 0,8 → x =", a: "1", hint: "2x = 7,5·0,8/3",
+        sol: ["3 · 2x = 7,5 · 0,8", "6x = 6", "x = 1"] }
+    ]
+  },
+  {
+    title: "5. Решите уравнение",
+    items: [
+      { q: "а) 5x − 9 = 2,3x + 1", a: "100/27", hint: "5x−2,3x=1+9",
+        sol: ["5x − 2,3x = 1 + 9", "2,7x = 10", "x = 10/2,7 = 100/27 = 3 19/27"] },
+      { q: "б) 7,3x − 3 = −1,2x + 3", a: "12/17", hint: "7,3x+1,2x=3+3",
+        sol: ["7,3x + 1,2x = 3 + 3", "8,5x = 6", "x = 6/8,5 = 12/17"] },
+      { q: "в) 6(x − 3) + 2(x + 2) = 1", a: "15/8", hint: "6x−18+2x+4=1",
+        sol: ["6x − 18 + 2x + 4 = 1", "8x − 14 = 1", "8x = 15", "x = 15/8 = 1 7/8"] },
+      { q: "г) 5(x − 1) − 4(x − 2) = 10", a: "7", hint: "5x−5−4x+8=10",
+        sol: ["5x − 5 − 4x + 8 = 10", "x + 3 = 10", "x = 7"] }
+    ]
+  }
+];
+
+function gcd(a, b) {
+  a = Math.abs(a); b = Math.abs(b);
+  while (b) { var t = b; b = a % b; a = t; }
+  return a;
+}
+
+function parseAnswer(str) {
+  if (!str) return null;
+  str = str.trim().replace(',', '.');
+  
+  var m = str.match(/^(-?\d+)\s+(-?\d+)\/(\d+)$/);
+  if (m) {
+    var w = parseInt(m[1]), n = parseInt(m[2]), d = parseInt(m[3]);
+    if (d === 0) return null;
+    var s = w < 0 ? -1 : 1;
+    var num = (Math.abs(w) * d + n) * s;
+    var g = gcd(Math.abs(num), d);
+    return { t: 'f', n: num/g, d: d/g };
+  }
+  
+  m = str.match(/^(-?\d+)\/(-?\d+)$/);
+  if (m) {
+    var n = parseInt(m[1]), d = parseInt(m[2]);
+    if (d === 0) return null;
+    if (d < 0) { n = -n; d = -d; }
+    var g = gcd(Math.abs(n), d);
+    return { t: 'f', n: n/g, d: d/g };
+  }
+  
+  if (/^-?\d+(\.\d+)?$/.test(str)) {
+    return { t: 'n', v: parseFloat(str) };
+  }
+  return null;
+}
+
+function isEqual(a, b) {
+  if (!a || !b) return false;
+  if (a.t !== b.t) {
+    if (a.t === 'f' && b.t === 'n') return a.d === 1 && Math.abs(a.n - b.v) < 1e-9;
+    if (b.t === 'f' && a.t === 'n') return b.d === 1 && Math.abs(b.n - a.v) < 1e-9;
+    return false;
+  }
+  if (a.t === 'f') return a.n === b.n && a.d === b.d;
+  return Math.abs(a.v - b.v) < 1e-9;
+}
+
+function renderTasks() {
+  var container = document.getElementById('tasks');
+  if (!container) {
+    alert('Ошибка: контейнер #tasks не найден!');
+    return;
+  }
+  
+  container.innerHTML = '';
+  var idx = 0;
+  
+  for (var i = 0; i < tasks.length; i++) {
+    var block = tasks[i];
+    var blockDiv = document.createElement('div');
+    blockDiv.className = 'task';
+    blockDiv.innerHTML = '<div class="task-title">' + block.title + '</div>';
+    
+    for (var j = 0; j < block.items.length; j++) {
+      var item = block.items[j];
+      
+      var qDiv = document.createElement('div');
+      qDiv.className = 'question';
+      // Подсказка НЕ отображается здесь
+      qDiv.innerHTML = '<span class="question-text">' + item.q + '</span>' +
+        '<input type="text" data-answer="' + item.a + '" data-idx="' + idx + '" placeholder="Ваш ответ">' +
+        '<span class="feedback" id="fb-' + idx + '"></span>';
+      blockDiv.appendChild(qDiv);
+      
+      // Блок с подсказкой (скрыт по умолчанию)
+      if (item.hint) {
+        var hintDiv = document.createElement('div');
+        hintDiv.className = 'hint-box';
+        hintDiv.id = 'hint-' + idx;
+        hintDiv.innerHTML = '💡 Подсказка: ' + item.hint;
+        blockDiv.appendChild(hintDiv);
+      }
+      
+      // Блок с решением (скрыт по умолчанию)
+      var solDiv = document.createElement('div');
+      solDiv.className = 'solution';
+      solDiv.id = 'sol-' + idx;
+      var solHtml = '<b style="color:#e67e22;">📘 Решение:</b><br>';
+      for (var k = 0; k < item.sol.length; k++) {
+        solHtml += (k+1) + '. ' + item.sol[k] + '<br>';
+      }
+      solHtml += '<b style="color:#27ae60;">✅ Ответ: ' + item.a + '</b>';
+      solDiv.innerHTML = solHtml;
+      blockDiv.appendChild(solDiv);
+      
+      idx++;
+    }
+    container.appendChild(blockDiv);
+  }
+  
+  console.log('Задания отрендерены. Всего заданий: ' + idx);
+}
+
+function checkAll() {
+  var inputs = document.querySelectorAll('input[type="text"]');
+  var correct = 0;
+  var total = inputs.length;
+  
+  for (var i = 0; i < inputs.length; i++) {
+    var inp = inputs[i];
+    var userAns = parseAnswer(inp.value);
+    var correctAns = parseAnswer(inp.dataset.answer);
+    var fb = document.getElementById('fb-' + inp.dataset.idx);
+    var sol = document.getElementById('sol-' + inp.dataset.idx);
+    var hint = document.getElementById('hint-' + inp.dataset.idx);
+    inp.disabled = true;
+    
+    if (isEqual(userAns, correctAns)) {
+      inp.classList.add('correct');
+      fb.textContent = '✓ Верно';
+      fb.className = 'feedback ok';
+      correct++;
+    } else {
+      inp.classList.add('incorrect');
+      fb.textContent = '✗ Неверно';
+      fb.className = 'feedback no';
+      // Показываем подсказку только если ответ неверный
+      if (hint) hint.classList.add('show');
+    }
+    // Показываем решение
+    sol.classList.add('show');
+  }
+  
+  document.getElementById('checkBtn').disabled = true;
+  document.getElementById('checkBtn').textContent = '✓ Проверено';
+  
+  var result = document.getElementById('result');
+  result.classList.add('show');
+  document.getElementById('score').textContent = correct + ' из ' + total;
+  
+  var percent = correct / total;
+  var grade = '';
+  if (percent >= 0.9) grade = '🏆 Оценка: 5 (отлично!)';
+  else if (percent >= 0.7) grade = '👍 Оценка: 4 (хорошо)';
+  else if (percent >= 0.5) grade = '📘 Оценка: 3';
+  else grade = '📕 Оценка: 2';
+  document.getElementById('grade').textContent = grade;
+  
+  result.scrollIntoView({ behavior: 'smooth' });
+}
+
+renderTasks();
+console.log('Скрипт загружен успешно');
+</script>
+</body>
+</html>
